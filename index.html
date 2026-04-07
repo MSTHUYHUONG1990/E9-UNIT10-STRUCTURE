@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz English 9 - Unit 9 Structure</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+}
+h1{text-align:center;color:#333;}
+
+input,button{
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#667eea;
+    color:white;
+    cursor:pointer;
+}
+button:hover{background:#4b5bdc;}
+
+.question{
+    margin:15px 0;
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+.correct{color:green;}
+.wrong{color:red;}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+th{background:#667eea;color:white;}
+
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>English 9 - Unit 9 Structure</h1>
+
+<div id="startScreen">
+    <input id="name" placeholder="Nhập họ tên">
+    <input id="class" placeholder="Nhập lớp">
+    <button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<form id="quizForm" class="hidden"></form>
+
+<div id="result" class="hidden"></div>
+
+<button onclick="restart()" class="hidden" id="retryBtn">Làm lại</button>
+<button onclick="clearData()" class="hidden" id="clearBtn">Xóa bảng tổng hợp</button>
+
+<h2>Bảng kết quả</h2>
+<table id="table">
+<thead>
+<tr>
+<th>STT</th>
+<th>Họ tên</th>
+<th>Lớp</th>
+<th>Đúng</th>
+<th>Điểm</th>
+<th>Thời gian</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+</div>
+
+<script>
+
+const questions = [
+{
+q:"be able to do sth có nghĩa là gì?",
+options:["có thể làm gì","đã từng làm","bắt buộc làm","muốn làm"],
+answer:"có thể làm gì"
+},
+{
+q:"translate sth into sth nghĩa là gì?",
+options:["dịch cái gì sang cái gì","viết lại","ghi nhớ","tóm tắt"],
+answer:"dịch cái gì sang cái gì"
+},
+{
+q:"look up nghĩa là gì?",
+options:["tra cứu","nhìn lên","đi lên","tìm kiếm người"],
+answer:"tra cứu"
+},
+{
+q:"go over nghĩa là gì?",
+options:["ôn lại","bỏ qua","đi qua","lặp lại lỗi"],
+answer:"ôn lại"
+},
+{
+q:"pick up nghĩa là gì?",
+options:["nhặt lên / học được","bỏ xuống","từ chối","xem xét"],
+answer:"nhặt lên / học được"
+},
+{
+q:"refer to sth nghĩa là gì?",
+options:["tham khảo / đề cập đến","viết lại","tìm kiếm","tránh né"],
+answer:"tham khảo / đề cập đến"
+},
+{
+q:"consist of nghĩa là gì?",
+options:["bao gồm","loại bỏ","so sánh","thêm vào"],
+answer:"bao gồm"
+},
+{
+q:"be filled with sth nghĩa là gì?",
+options:["đầy cái gì","thiếu cái gì","cần cái gì","mang cái gì"],
+answer:"đầy cái gì"
+},
+{
+q:"be confident about sth nghĩa là gì?",
+options:["tự tin về cái gì","lo lắng về","quên cái gì","phụ thuộc vào"],
+answer:"tự tin về cái gì"
+},
+{
+q:"copy sth into/onto sth nghĩa là gì?",
+options:["chép cái gì vào đâu","xóa cái gì","dịch cái gì","viết lại"],
+answer:"chép cái gì vào đâu"
+}
+];
+
+function shuffle(arr){
+    return arr.sort(()=>Math.random()-0.5);
+}
+
+function startQuiz(){
+    let name=document.getElementById("name").value;
+    let cls=document.getElementById("class").value;
+    if(!name||!cls){alert("Nhập đủ thông tin");return;}
+
+    document.getElementById("startScreen").classList.add("hidden");
+    let form=document.getElementById("quizForm");
+    form.classList.remove("hidden");
+
+    questions.forEach((q,i)=>{
+        let opts=shuffle([...q.options]);
+        let div=document.createElement("div");
+        div.className="question";
+        div.innerHTML=`<b>Câu ${i+1}: ${q.q}</b><br>`+
+        opts.map(o=>`<label><input type="radio" name="q${i}" value="${o}"> ${o}</label><br>`).join("");
+        form.appendChild(div);
+    });
+
+    form.innerHTML+=`<button type="button" onclick="submitQuiz()">Nộp bài</button>`;
+}
+
+function submitQuiz(){
+    let correct=0;
+    let resultHTML="";
+
+    questions.forEach((q,i)=>{
+        let ans=document.querySelector(`input[name=q${i}]:checked`);
+        if(ans && ans.value===q.answer){
+            correct++;
+            resultHTML+=`<p class="correct">Câu ${i+1}: Đúng</p>`;
+        }else{
+            resultHTML+=`<p class="wrong">Câu ${i+1}: Sai (Đáp án: ${q.answer})</p>`;
+        }
+    });
+
+    let score=(correct/10*10).toFixed(2);
+
+    let res=document.getElementById("result");
+    res.classList.remove("hidden");
+    res.innerHTML=`<h2>Kết quả</h2>
+    <p>Đúng: ${correct}/10</p>
+    <p>Điểm: ${score}</p>`+resultHTML;
+
+    document.getElementById("retryBtn").classList.remove("hidden");
+    document.getElementById("clearBtn").classList.remove("hidden");
+
+    saveResult(correct,score);
+    loadTable();
+}
+
+function saveResult(correct,score){
+    let data=JSON.parse(localStorage.getItem("quiz_structure"))||[];
+    data.push({
+        name:document.getElementById("name").value,
+        class:document.getElementById("class").value,
+        correct,
+        score,
+        time:new Date().toLocaleString()
+    });
+    localStorage.setItem("quiz_structure",JSON.stringify(data));
+}
+
+function loadTable(){
+    let data=JSON.parse(localStorage.getItem("quiz_structure"))||[];
+    let tbody=document.querySelector("#table tbody");
+    tbody.innerHTML="";
+    data.forEach((d,i)=>{
+        tbody.innerHTML+=`
+        <tr>
+        <td>${i+1}</td>
+        <td>${d.name}</td>
+        <td>${d.class}</td>
+        <td>${d.correct}</td>
+        <td>${d.score}</td>
+        <td>${d.time}</td>
+        </tr>`;
+    });
+}
+
+function restart(){location.reload();}
+function clearData(){
+    localStorage.removeItem("quiz_structure");
+    loadTable();
+}
+
+loadTable();
+
+</script>
+
+</body>
+</html>
